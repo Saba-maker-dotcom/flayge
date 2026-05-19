@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlyGe — სამგზავრო პლატფორმა</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════ NAVIGATION ═══════════ -->
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="მენიუ">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="logo" onclick="showPage('home')">✈ FlyGe</div>
+    <span class="db-badge" id="dbBadge">💾 იტვირთება…</span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a onclick="showPage('home');closeMobileMenu()"       id="nav-home"       class="active">მთავარი</a>
+    <a onclick="showPage('tickets');closeMobileMenu()"    id="nav-tickets"           >ბილეთები</a>
+    <a onclick="showPage('mybookings');closeMobileMenu()" id="nav-mybookings"        >ჩემი ჯავშნები</a>
+    <a onclick="showPage('contact');closeMobileMenu()"    id="nav-contact"           >კონტაქტი</a>
+  </div>
+  <div class="nav-right" style="display:flex;align-items:center;gap:.7rem">
+    <div class="user-pill" id="userPill">
+      <div class="avatar" id="avatarInitial">?</div>
+      <span id="userName"></span>
+      <button onclick="logout()" class="logout-btn">გასვლა</button>
+    </div>
+    <button class="btn btn-outline" id="loginBtn" onclick="openModal('login')">შესვლა</button>
+    <button class="btn btn-primary" id="regBtn"   onclick="openModal('register')">რეგისტრაცია</button>
+  </div>
+</nav>
+<div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="closeMobileMenu()"></div>
+
+<!-- ═══════════ PAGE: HOME ═══════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-planes">
+      <span class="hero-plane p1">✈</span>
+      <span class="hero-plane p2">✈</span>
+      <span class="hero-plane p3">✈</span>
+    </div>
+    <h1>იმოგზაურე<br><span>საქართველოდან</span> სამყარომდე</h1>
+    <p>პოვე საუკეთესო ფასები ავიაბილეთებზე — სწრაფად და მარტივად</p>
+    <div class="search-box">
+      <div class="field">
+        <label>საიდან</label>
+        <select id="fromCity">
+          <option value="თბილისი">თბილისი (TBS)</option>
+          <option value="ბათუმი">ბათუმი (BUS)</option>
+          <option value="ქუთაისი">ქუთაისი (KUT)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>სად</label>
+        <select id="toCity">
+          <option value="">ყველა მიმართულება</option>
+          <option value="ისტანბული">ისტანბული (IST)</option>
+          <option value="დუბაი">დუბაი (DXB)</option>
+          <option value="პარიზი">პარიზი (CDG)</option>
+          <option value="ლონდონი">ლონდონი (LHR)</option>
+          <option value="ბერლინი">ბერლინი (BER)</option>
+          <option value="რომი">რომი (FCO)</option>
+          <option value="ამსტერდამი">ამსტერდამი (AMS)</option>
+          <option value="ბარსელონა">ბარსელონა (BCN)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>გამგზავრება</label>
+        <input type="date" id="depDate">
+      </div>
+      <div class="field">
+        <label>მგზავრები</label>
+        <div class="pax-picker" id="paxPicker" onclick="togglePaxDropdown()">
+          <span id="paxLabel">1 მოზრდილი</span>
+          <span style="color:var(--muted);font-size:.8rem">▾</span>
+        </div>
+        <div class="pax-dropdown" id="paxDropdown">
+          <div class="pax-row">
+            <div>
+              <div class="pax-type">მოზრდილი</div>
+              <div class="pax-sub">12+ წელი</div>
+            </div>
+            <div class="pax-controls">
+              <button onclick="changePax('adults',-1);event.stopPropagation()">−</button>
+              <span id="adultsCount">1</span>
+              <button onclick="changePax('adults',1);event.stopPropagation()">+</button>
+            </div>
+          </div>
+          <div class="pax-row">
+            <div>
+              <div class="pax-type">ბავშვი</div>
+              <div class="pax-sub">2–11 წელი</div>
+            </div>
+            <div class="pax-controls">
+              <button onclick="changePax('children',-1);event.stopPropagation()">−</button>
+              <span id="childrenCount">0</span>
+              <button onclick="changePax('children',1);event.stopPropagation()">+</button>
+            </div>
+          </div>
+          <div class="pax-row">
+            <div>
+              <div class="pax-type">ჩვილი</div>
+              <div class="pax-sub">0–23 თვე</div>
+            </div>
+            <div class="pax-controls">
+              <button onclick="changePax('infants',-1);event.stopPropagation()">−</button>
+              <span id="infantsCount">0</span>
+              <button onclick="changePax('infants',1);event.stopPropagation()">+</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" onclick="closePaxDropdown();event.stopPropagation()">დადასტურება</button>
+        </div>
+      </div>
+      <button class="btn btn-primary search-btn" onclick="doSearch()">🔍 ძებნა</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stat-bar">
+      <div class="stat"><div class="stat-num" data-target="120">0</div><div class="stat-label">მიმართულება</div></div>
+      <div class="stat"><div class="stat-num" data-target="50">0</div><div class="stat-label">ავიაკომპანია</div></div>
+      <div class="stat"><div class="stat-num" data-target="45" data-prefix="₾">0</div><div class="stat-label">მინ. ფასი</div></div>
+    </div>
+    <div class="section-title">🔥 პოპულარული მარშრუტები</div>
+    <div class="filters" id="homeFilters">
+      <button class="filter-btn active" onclick="filterHome('all',this)">ყველა</button>
+      <button class="filter-btn"        onclick="filterHome('cheap',this)">💰 იაფი</button>
+      <button class="filter-btn"        onclick="filterHome('direct',this)">✈ პირდაპირი</button>
+      <button class="filter-btn"        onclick="filterHome('europe',this)">🇪🇺 ევროპა</button>
+      <button class="filter-btn"        onclick="filterHome('asia',this)">🌏 აზია</button>
+    </div>
+    <div class="tickets-grid" id="homeGrid"></div>
+  </div>
+  <div class="footer">© 2025 FlyGe · info@flyge.ge · +995 32 200 00 00</div>
+</div>
+
+<!-- ═══════════ PAGE: TICKETS ═══════════ -->
+<div class="page" id="page-tickets">
+  <div class="search-results-header">
+    <h2 id="searchTitle">ბილეთები</h2>
+    <p id="searchSubtitle" style="color:var(--muted);font-size:.85rem"></p>
+  </div>
+  <div class="section" style="padding-top:1.5rem">
+    <div class="filters" id="ticketFilters">
+      <button class="filter-btn active" onclick="filterTicketPage('all',this)">ყველა</button>
+      <button class="filter-btn"        onclick="filterTicketPage('cheap',this)">💰 იაფი</button>
+      <button class="filter-btn"        onclick="filterTicketPage('direct',this)">✈ პირდაპირი</button>
+      <button class="filter-btn"        onclick="filterTicketPage('europe',this)">🇪🇺 ევროპა</button>
+      <button class="filter-btn"        onclick="filterTicketPage('asia',this)">🌏 აზია</button>
+    </div>
+    <div class="tickets-grid" id="ticketGrid"></div>
+  </div>
+  <div class="footer">© 2025 FlyGe · info@flyge.ge</div>
+</div>
+
+<!-- ═══════════ PAGE: TICKET DETAIL ═══════════ -->
+<div class="page" id="page-detail">
+  <div class="booking-container">
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem">
+      <button class="btn btn-ghost" onclick="goBack()">← უკან</button>
+      <h2 style="font-size:1.1rem;font-weight:500">ბილეთის დეტალები</h2>
+    </div>
+    <div id="detailCard"></div>
+    <div id="detailExtras"></div>
+    <button class="btn btn-primary" id="detailBookBtn" style="width:100%;padding:.9rem;font-size:1rem;justify-content:center;margin-top:1rem">
+      ჯავშნა → გადახდა
+    </button>
+  </div>
+  <div class="footer">© 2025 FlyGe</div>
+</div>
+
+<!-- ═══════════ PAGE: BOOKING FORM ═══════════ -->
+<div class="page" id="page-booking">
+  <div class="booking-container">
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem">
+      <button class="btn btn-ghost" onclick="showPage('detail')">← უკან</button>
+      <h2 style="font-size:1.1rem;font-weight:500">მგზავრის მონაცემები</h2>
+    </div>
+    <div class="booking-card" id="bookingInfoCard"></div>
+    <div class="booking-card">
+      <div style="padding:1.2rem 1.5rem;border-bottom:1px solid var(--border)">
+        <div style="font-size:.95rem;font-weight:500">მგზავრი 1 — მოზრდილი</div>
+      </div>
+      <div class="booking-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>სახელი</label>
+            <input type="text" id="bFirstName" placeholder="გიორგი">
+          </div>
+          <div class="form-group">
+            <label>გვარი</label>
+            <input type="text" id="bLastName" placeholder="მამისაშვილი">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>პასპორტი / ID</label>
+            <input type="text" id="bPassport" placeholder="AB123456">
+          </div>
+          <div class="form-group">
+            <label>მოქალაქეობა</label>
+            <select id="bNationality">
+              <option>საქართველო</option>
+              <option>სომხეთი</option>
+              <option>აზერბაიჯანი</option>
+              <option>სხვა</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ელ. ფოსტა</label>
+            <input type="email" id="bEmail" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>ტელეფონი</label>
+            <input type="tel" id="bPhone" placeholder="+995 555 00 00 00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>კლასი</label>
+          <select id="bClass" onchange="updatePriceSummary()">
+            <option value="0">ეკონომი კლასი (+₾0)</option>
+            <option value="150">ბიზნეს კლასი (+₾150)</option>
+            <option value="350">პირველი კლასი (+₾350)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="price-summary" id="priceSummary"></div>
+    <div id="bookingError" style="color:#e24a4a;font-size:.82rem;margin-bottom:1rem;display:none">
+      გთხოვთ შეავსოთ ყველა სავალდებულო ველი
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:.9rem;font-size:1rem;justify-content:center" onclick="goToPayment()">
+      გადახდაზე გადასვლა →
+    </button>
+  </div>
+  <div class="footer">© 2025 FlyGe</div>
+</div>
+
+<!-- ═══════════ PAGE: PAYMENT ═══════════ -->
+<div class="page" id="page-payment">
+  <div class="booking-container">
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem">
+      <button class="btn btn-ghost" onclick="showPage('booking')">← უკან</button>
+      <h2 style="font-size:1.1rem;font-weight:500">გადახდა</h2>
+    </div>
+
+    <div class="payment-total-bar" id="paymentTotalBar"></div>
+
+    <div class="booking-card">
+      <div style="padding:1.2rem 1.5rem;border-bottom:1px solid var(--border)">
+        <div style="font-size:.95rem;font-weight:500">გადახდის მეთოდი</div>
+      </div>
+      <div class="booking-body">
+        <div class="pay-methods">
+          <label class="pay-method active" id="pm-card">
+            <input type="radio" name="payMethod" value="card" checked onchange="switchPayMethod('card')">
+            <span class="pm-icon">💳</span>
+            <span>ბანკის ბარათი</span>
+          </label>
+          <label class="pay-method" id="pm-bog">
+            <input type="radio" name="payMethod" value="bog" onchange="switchPayMethod('bog')">
+            <span class="pm-icon">🏦</span>
+            <span>BOG Pay</span>
+          </label>
+          <label class="pay-method" id="pm-tbc">
+            <input type="radio" name="payMethod" value="tbc" onchange="switchPayMethod('tbc')">
+            <span class="pm-icon">📱</span>
+            <span>TBC Pay</span>
+          </label>
+        </div>
+
+        <!-- Card Form -->
+        <div id="cardForm">
+          <div class="form-group" style="margin-top:1rem">
+            <label>ბარათის ნომერი</label>
+            <input type="text" id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCard(this)">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ვადა</label>
+              <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5" oninput="formatExp(this)">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="password" id="cardCvv" placeholder="•••" maxlength="3">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ბარათზე სახელი</label>
+            <input type="text" id="cardName" placeholder="GIORGI MAMISASHVILI">
+          </div>
+        </div>
+
+        <!-- BOG / TBC Pay -->
+        <div id="bogForm" style="display:none;text-align:center;padding:2rem 0">
+          <div style="font-size:3rem;margin-bottom:1rem">🏦</div>
+          <p style="color:var(--muted);font-size:.88rem">BOG Pay-ის გამოყენებით გადახდა<br>სიმულაცია — დაადასტურეთ</p>
+        </div>
+        <div id="tbcForm" style="display:none;text-align:center;padding:2rem 0">
+          <div style="font-size:3rem;margin-bottom:1rem">📱</div>
+          <p style="color:var(--muted);font-size:.88rem">TBC Pay-ის გამოყენებით გადახდა<br>სიმულაცია — დაადასტურეთ</p>
+        </div>
+
+        <div id="payError" style="color:#e24a4a;font-size:.82rem;margin-top:.5rem;display:none">
+          შეავსეთ ბარათის მონაცემები
+        </div>
+      </div>
+    </div>
+
+    <div class="secure-badge">🔒 დაცული SSL გადახდა · PCI DSS სტანდარტი</div>
+
+    <button class="btn btn-primary" style="width:100%;padding:.9rem;font-size:1rem;justify-content:center" onclick="confirmPayment()">
+      ✓ გადახდა და ჯავშანი
+    </button>
+  </div>
+  <div class="footer">© 2025 FlyGe</div>
+</div>
+
+<!-- ═══════════ PAGE: SUCCESS ═══════════ -->
+<div class="page" id="page-success">
+  <div class="success-screen">
+    <div class="success-anim">
+      <div class="success-circle">✓</div>
+    </div>
+    <h2>ბილეთი წარმატებით დაიჯავშნა!</h2>
+    <p>დადასტურება გამოგზავნილია თქვენს ელ. ფოსტაზე. გსიამოვნებთ მოგზაურობა!</p>
+    <div class="booking-ref" id="bookingRef">FG-000000</div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="showPage('mybookings')">ჩემი ჯავშნები →</button>
+      <button class="btn btn-outline" onclick="downloadTicket()">📄 PDF ჩამოტვირთვა</button>
+      <button class="btn btn-ghost"   onclick="showPage('home')">მთავარი</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE: MY BOOKINGS ═══════════ -->
+<div class="page" id="page-mybookings">
+  <div class="section">
+    <div class="section-title">🗂 ჩემი ჯავშნები</div>
+    <div id="myBookingsList"></div>
+  </div>
+  <div class="footer">© 2025 FlyGe · info@flyge.ge</div>
+</div>
+
+<!-- ═══════════ PAGE: CONTACT ═══════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div>
+        <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:.5rem">კონტაქტი</h2>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.7">გვიკავშირდით ნებისმიერ კითხვაზე.</p>
+      </div>
+      <div class="contact-card">
+        <h3>📍 მისამართი</h3>
+        <p>საქართველო, თბილისი<br>რუსთაველის გამზ. 22, 0108</p>
+      </div>
+      <div class="contact-card">
+        <h3>📞 ტელეფონი</h3>
+        <p>+995 32 200 00 00<br>ორშ–პარ: 09:00–18:00</p>
+      </div>
+      <div class="contact-card">
+        <h3>✉ ელ. ფოსტა</h3>
+        <p>info@flyge.ge<br>support@flyge.ge</p>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h3>შეგვატყობინეთ</h3>
+      <div class="form-group">
+        <label>სახელი</label>
+        <input type="text" id="cName" placeholder="თქვენი სახელი">
+      </div>
+      <div class="form-group">
+        <label>ელ. ფოსტა</label>
+        <input type="email" id="cEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>თემა</label>
+        <select id="cTopic">
+          <option>ბილეთის ჯავშანი</option>
+          <option>გაუქმება / დაბრუნება</option>
+          <option>ტექნიკური პრობლემა</option>
+          <option>სხვა</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>შეტყობინება</label>
+        <textarea id="cMsg" placeholder="დაწერეთ..."></textarea>
+      </div>
+      <div id="contactSuccess" style="display:none;background:rgba(74,143,28,.12);border:1px solid rgba(74,143,28,.25);border-radius:8px;padding:.7rem 1rem;font-size:.82rem;color:var(--green);margin-bottom:1rem">
+        ✓ შეტყობინება გაიგზავნა!
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:.8rem;justify-content:center" onclick="sendContact()">
+        გაგზავნა →
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2025 FlyGe · info@flyge.ge</div>
+</div>
+
+<!-- ═══════════ AUTH MODAL ═══════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="switchTab('login')">შესვლა</button>
+      <button class="tab"        id="tabReg"   onclick="switchTab('register')">რეგისტრაცია</button>
+    </div>
+    <div id="authSuccessMsg" class="success-msg"></div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label>ელ. ფოსტა</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="form-group">
+        <label>პაროლი</label>
+        <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="error-msg" id="loginError">ელ.ფოსტა ან პაროლი არასწორია</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:.75rem;font-size:.95rem;justify-content:center" onclick="doLogin()">შევიდე</button>
+      <div class="sep"><span>ან</span></div>
+      <button class="btn btn-ghost" style="width:100%;padding:.65rem;justify-content:center" onclick="switchTab('register')">ახალი ანგარიშის შექმნა →</button>
+      <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:1rem">სატესტო: nino@test.ge / 123456</p>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>სახელი და გვარი</label>
+        <input type="text" id="regName" placeholder="გიორგი მამისაშვილი">
+      </div>
+      <div class="form-group">
+        <label>ელ. ფოსტა</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>პაროლი</label>
+        <input type="password" id="regPass" placeholder="მინ. 6 სიმბოლო">
+        <div class="error-msg" id="regError">შეცდომა</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:.75rem;font-size:.95rem;justify-content:center" onclick="doRegister()">დარეგისტრირდი</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
